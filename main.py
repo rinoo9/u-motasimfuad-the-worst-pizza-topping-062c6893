@@ -13,16 +13,27 @@ LINE = (
 )
 
 
-def main() -> None:
-    assert 1 <= len(LINE) <= 200, "line must be 1-200 characters"
-    assert "\n" not in LINE and "\r" not in LINE, "line must be a single line"
-    assert LINE.strip() == LINE and LINE, "line must not be only whitespace"
-    os.makedirs("/output", exist_ok=True)
-    with open("/output/entry.txt", "w", encoding="utf-8") as f:
-        f.write(LINE)
-    with open("/output/entry.txt", "r", encoding="utf-8") as f:
+def validate_line(line: str) -> str:
+    """Check one topping pitch follows the single-line 1-200 char rule."""
+    assert 1 <= len(line) <= 200, "line must be 1-200 characters"
+    assert "\n" not in line and "\r" not in line, "line must be a single line"
+    assert line.strip() == line and line, "line must not be only whitespace"
+    return line
+
+
+def write_entry(line: str, path: str = "/output/entry.txt") -> None:
+    """Write the pitch to disk and verify it by reading it back."""
+    os.makedirs(os.path.dirname(path), exist_ok=True)
+    with open(path, "w", encoding="utf-8") as f:
+        f.write(line)
+    with open(path, "r", encoding="utf-8") as f:
         written = f.read()
-    assert written == LINE, "read-back mismatch"
+    assert written == line, "read-back mismatch"
+
+
+def main() -> None:
+    line = validate_line(LINE)
+    write_entry(line)
 
 
 if __name__ == "__main__":
