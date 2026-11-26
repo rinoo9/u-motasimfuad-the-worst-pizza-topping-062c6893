@@ -21,6 +21,20 @@ def validate_line(line: str) -> str:
     return line
 
 
+def word_count(line: str) -> int:
+    """Count the words in one topping pitch."""
+    return len(line.split())
+
+
+def entry_summary(line: str) -> dict:
+    """Summarise one pitch: characters, words, and the 1-200 char budget."""
+    return {
+        "chars": len(line),
+        "words": word_count(line),
+        "budget": 200 - len(line),
+    }
+
+
 def write_entry(line: str, path: str = "/output/entry.txt") -> None:
     """Write the pitch to disk and verify it by reading it back."""
     os.makedirs(os.path.dirname(path), exist_ok=True)
@@ -31,8 +45,19 @@ def write_entry(line: str, path: str = "/output/entry.txt") -> None:
     assert written == line, "read-back mismatch"
 
 
+def log_stats(line: str) -> None:
+    """Log pitch stats to stderr so stdout and the entry stay untouched."""
+    summary = entry_summary(line)
+    message = (
+        "entry stats: {chars} chars, {words} words, "
+        "{budget} chars of budget left\n".format(**summary)
+    )
+    os.write(2, message.encode("utf-8"))
+
+
 def main() -> None:
     line = validate_line(LINE)
+    log_stats(line)
     write_entry(line)
 
 
